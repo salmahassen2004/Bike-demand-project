@@ -1,0 +1,82 @@
+{
+  "has_weather": false,
+  "train_hours": 7104,
+  "test_hours": 2208,
+  "best_model": "M4 Random Forest (calendar + lags)",
+  "best_baseline": "B1 Same hour last week",
+  "mae_reduction": 0.161,
+  "test_mean_demand": 232.1,
+  "best_params": {
+    "learning_rate": 0.03,
+    "max_leaf_nodes": 15,
+    "min_samples_leaf": 50
+  },
+  "thresholds": {
+    "low": 41.0,
+    "peak": 295.0
+  },
+  "agent_model": "M1 Random Forest (calendar)",
+  "best_vs_raw_counts": {
+    "MAE": 53.803,
+    "RMSE": 97.18,
+    "R2": 0.746
+  },
+  "comparison": {
+    "B0 Historical profile (hour \u00d7 day type)": {
+      "Group": "Baseline",
+      "MAE": 130.34,
+      "RMSE": 171.192,
+      "R2": 0.154,
+      "Bias": -125.978
+    },
+    "B1 Same hour last week": {
+      "Group": "Baseline",
+      "MAE": 60.779,
+      "RMSE": 98.486,
+      "R2": 0.72,
+      "Bias": 8.954
+    },
+    "B2 Linear regression (calendar)": {
+      "Group": "Baseline",
+      "MAE": 127.553,
+      "RMSE": 170.069,
+      "R2": 0.165,
+      "Bias": -98.471
+    },
+    "M1 Random Forest (calendar)": {
+      "Group": "Calendar only",
+      "MAE": 69.815,
+      "RMSE": 100.704,
+      "R2": 0.707,
+      "Bias": -30.587
+    },
+    "M2 Gradient Boosting (calendar)": {
+      "Group": "Calendar only",
+      "MAE": 70.735,
+      "RMSE": 102.265,
+      "R2": 0.698,
+      "Bias": -30.698
+    },
+    "M3 Linear regression (calendar + lags)": {
+      "Group": "Calendar + lags",
+      "MAE": 56.075,
+      "RMSE": 83.877,
+      "R2": 0.797,
+      "Bias": 12.191
+    },
+    "M4 Random Forest (calendar + lags)": {
+      "Group": "Calendar + lags",
+      "MAE": 50.98,
+      "RMSE": 79.913,
+      "R2": 0.816,
+      "Bias": 5.733
+    },
+    "M5 Gradient Boosting, tuned (calendar + lags)": {
+      "Group": "Calendar + lags",
+      "MAE": 52.534,
+      "RMSE": 82.735,
+      "R2": 0.802,
+      "Bias": 0.607
+    }
+  }
+}

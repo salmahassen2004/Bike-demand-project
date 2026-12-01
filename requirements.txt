@@ -1,2 +1,9 @@
-pandas
-matplotlib
+# Tested with Python 3.9 on macOS (works with Python >= 3.9)
+pandas>=2.0
+numpy>=1.24
+matplotlib>=3.7
+seaborn>=0.12
+scikit-learn>=1.3
+joblib>=1.3
+ipykernel
+openai>=1.40

@@ -1,81 +1,57 @@
-# Predicting Hourly Oslo City Bike Demand
+# Predicting Hourly Oslo City Bike Demand – with a GenAI Planning Agent
 
-## 1. Project Overview
+DATA3800 Introduction to Data Science with Scripting, OsloMet – final project
+Group [NUMBER]: Salma Hassen Somo Ali, Hafsa Hassan Abdi
 
-This project investigates whether historical Oslo City Bike trip records can help predict the number of trips starting in a given hour.
+## Problem
+Oslo City Bike stations run empty or full at rush hours, and operations staff need to know **when and where** demand will be high to move bikes in time.
+We ask: *Can historical trip records predict the number of trips starting in a given hour, and can a GenAI agent turn these predictions into planning advice?*
 
-The project uses exploratory data analysis (EDA) to understand bike usage patterns, including changes throughout the day, differences between weekdays and weekends, seasonal variations, trip durations, and popular starting stations.
+## Pipeline
 
-## 2. Research Question
-
-Can historical Oslo City Bike trip records help predict the number of trips starting in a given hour?
-
-## 3. Dataset
-
-The project uses Oslo City Bike trip records from September 2025 to September 2026.
-
-The dataset contains information about trip start and end times, trip duration, and start and end stations.
-
-The original data files are stored locally in `data/raw/`. The combined and processed datasets are stored in `data/processed/`. These data files are not included in Git.
-
-## 4. Data Analysis Pipeline
-
-The project is organized into several steps:
-
-1. **Data inspection:** Examine the CSV files, their columns, data types, and missing values.
-2. **Data combination:** Combine the monthly trip files into one dataset.
-3. **Data preparation:** Convert trip timestamps from UTC to Norwegian local time (`Europe/Oslo`) and identify invalid timestamps.
-4. **Hourly analysis:** Count trip starts for each date and hour, including hours with zero recorded trips.
-5. **Exploratory data analysis:** Examine trip durations, popular starting stations, weekday patterns, and monthly trip counts.
-6. **Visualization:** Create graphs to explore hourly demand and other trip patterns.
-
-### Running the scripts
-
-Run these commands from the project root directory:
-
-```bash
-python3 src/inspect_data.py
-python3 src/combine_data.py
-python3 src/prepare_data.py
-python3 src/hourly_analysis.py
-python3 src/visualize_demand.py
+```
+raw monthly CSVs -> clean trips -> hourly demand -> features -> models -> evaluation -> GenAI agent
 ```
 
-The scripts read raw data from `data/raw/` and save processed results to `data/processed/`.
+| Notebook | Content |
+|---|---|
+| `notebooks/01_data_preparation.ipynb` | load, fix timestamps, cleaning rules, hourly table, anomaly flags, station profile |
+| `notebooks/02_eda.ipynb` | duration, stations, weekdays, daily rhythm, season, autocorrelation, correlation heatmap |
+| `notebooks/03_modeling.ipynb` | chronological split, 3 baselines, Random Forest / Gradient Boosting, time-series CV, comparison table, residuals, feature importance, confusion matrix |
+| `notebooks/04_genai_agent.ipynb` | the agent: tools, sample dialogue, guardrails, limitations |
 
-## 5. Preliminary Findings
+Shared code: `src/bike_pipeline.py` (data and features), `src/agent.py` (agent), `src/chat.py` (terminal chat for the live demo).
+The Assignment 2 scripts are kept in `src/legacy/` for reference.
 
-The exploratory data analysis reveals several patterns in recorded Oslo City Bike trips.
+## How to reproduce
 
-- **Hourly demand:** The hourly analysis shows peaks in recorded trip starts around 08:00 and 16:00. In the earlier analysis, these hours averaged approximately 317 and 357 trip starts, respectively. The updated graph should be used for the final reported values.
-- **Trip duration:** The average calculated trip duration is approximately 12.13 minutes, while the median is approximately 9.04 minutes. The distribution is right-skewed, with most trips being relatively short and a smaller number lasting much longer.
-- **Starting stations:** Alexander Kiellands Plass has the highest number of recorded trip starts among the ten most popular starting stations in the updated analysis.
-- **Weekday patterns:** The total number of recorded trips is higher on weekdays than on weekends. Wednesday has the highest total among the weekdays shown.
-- **Seasonal patterns:** Monthly trip counts are much lower during winter and increase during spring and summer. August 2026 has the highest monthly total in the updated dataset, with 187,181 recorded trips.
+1. **Environment** (Python >= 3.9):
+   ```bash
+   python3 -m pip install -r requirements.txt
+   ```
+2. **Data.** Download the monthly trip files for September 2025 – September 2026 (CSV) from
+   <https://oslobysykkel.no/apne-data/historisk> and put them in `data/raw/`.
+3. **Run the notebooks in order** 01 → 02 → 03 → 04 (Restart & Run All).
+4. **Agent with a language model** (optional, it also works offline):
+   ```bash
+   export LLM_PROVIDER=gemini
+   export GEMINI_API_KEY=your-key        # free key: https://aistudio.google.com/apikey
+   python3 src/chat.py
+   ```
 
-These findings describe historical trip patterns. Further analysis and model evaluation are needed to determine how accurately hourly trip starts can be predicted.
+Outputs: `data/processed/` (tables), `models/agent_model.joblib`, `results/model_comparison.csv`, `results/summary.json`, `results/figures/`.
 
-## 6. Limitations
+## Main results
+Test period 1 Jul – 30 Sep 2026, average demand 232 trips per hour.
 
-The data represent recorded trips, not all potential demand. For example, they do not directly measure trips that could not start because no bikes were available.
+| Model | MAE | RMSE | R² |
+|---|---|---|---|
+| B1 Same hour last week (best baseline) | 60.8 | 98.5 | 0.720 |
+| M1 Random Forest (calendar only) | 69.8 | 100.7 | 0.707 |
+| M4 Random Forest (calendar + lags), best | 51.0 | 79.9 | 0.816 |
 
-The analysis also depends on the quality and coverage of the recorded data. Trips with invalid start timestamps are excluded from the hourly analysis. Some unusually long calculated durations may require further investigation.
-
-## 7. Project Structure
-
-```text
-Bike-demand-project/
-├── data/
-│   ├── raw/
-│   └── processed/
-├── notebooks/
-├── src/
-│   ├── inspect_data.py
-│   ├── combine_data.py
-│   ├── prepare_data.py
-│   ├── hourly_analysis.py
-│   └── visualize_demand.py
-├── README.md
-├── requirements.txt
-└── .gitignore
-```
+## Data notes
+* Source: Oslo City Bike open data, NLOD 2.0.
+* 1,266 timestamps without fractional seconds were wrongly reported as invalid in Assignment 2; fixed with `format="ISO8601"`.
+* 13 extreme hours (e.g. 1,957 trips at 02:00) are flagged as anomalies; see notebook 01.
+* Recorded trips measure used bikes, not unmet demand when stations are empty.

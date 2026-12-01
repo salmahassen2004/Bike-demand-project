@@ -1,0 +1,9 @@
+,Group,MAE,RMSE,R2,Bias
+B0 Historical profile (hour × day type),Baseline,130.34,171.192,0.154,-125.978
+B1 Same hour last week,Baseline,60.779,98.486,0.72,8.954
+B2 Linear regression (calendar),Baseline,127.553,170.069,0.165,-98.471
+M1 Random Forest (calendar),Calendar only,69.815,100.704,0.707,-30.587
+M2 Gradient Boosting (calendar),Calendar only,70.735,102.265,0.698,-30.698
+M3 Linear regression (calendar + lags),Calendar + lags,56.075,83.877,0.797,12.191
+M4 Random Forest (calendar + lags),Calendar + lags,50.98,79.913,0.816,5.733
+"M5 Gradient Boosting, tuned (calendar + lags)",Calendar + lags,52.534,82.735,0.802,0.607
