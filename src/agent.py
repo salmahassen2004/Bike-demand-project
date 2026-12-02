@@ -347,4 +347,5 @@ class BikeDemandAgent:
             return f"[offline] {r['weekday']} {r['date']}: about {r['predicted_total_trips']} trips. Peak hours: {peaks}."
         return ("[offline] I can answer questions with a date (YYYY-MM-DD) and optionally an hour, "
                 "about stations/rebalancing, or about how reliable the model is.")
+
     
